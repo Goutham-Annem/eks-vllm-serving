@@ -1,0 +1,16 @@
+apiVersion: v2
+name: vllm
+description: Production vLLM inference serving on EKS with KEDA autoscaling
+type: application
+version: 0.2.0
+appVersion: "0.5.5"
+keywords:
+  - vllm
+  - llm
+  - inference
+  - gpu
+  - eks
+  - keda
+maintainers:
+  - name: Goutham Annem
+    url: https://github.com/Goutham-Annem
