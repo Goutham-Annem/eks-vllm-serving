@@ -1,0 +1,59 @@
+replicaCount: 1
+
+image:
+  repository: vllm/vllm-openai
+  tag: "v0.5.5"
+  pullPolicy: IfNotPresent
+
+model:
+  name: "meta-llama/Meta-Llama-3.1-8B-Instruct"
+  s3Bucket: ""           # leave empty to pull from HuggingFace directly
+  maxLen: 8192
+  dtype: auto            # auto | float16 | bfloat16
+
+gpu:
+  count: 1
+  memoryUtilization: "0.90"
+  tensorParallelSize: 1  # set to gpu.count for multi-GPU
+
+auth:
+  enabled: true
+  apiKey: ""             # set via --set auth.apiKey=... or a Secret
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  requests:
+    cpu: "4"
+    memory: 16Gi
+    nvidia.com/gpu: "1"
+  limits:
+    nvidia.com/gpu: "1"
+
+autoscaling:
+  enabled: true
+  minReplicas: 0
+  maxReplicas: 10
+  prometheusAddress: "http://prometheus-server.monitoring:80"
+  pendingRequestThreshold: "5"
+  cooldownPeriod: 300
+
+nodeSelector:
+  workload-type: gpu-inference
+
+tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8000"
+  prometheus.io/path: "/metrics"
